@@ -86,7 +86,7 @@ Jika belum ada:
 ```bash
 git checkout -b adel origin/adel
 ```
-
+git pull origin adel
 ---
 
 ## 🔹 6. Update Branch Main (Opsional)

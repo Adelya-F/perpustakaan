@@ -2,7 +2,7 @@
 require_once 'config.php';
 include 'header.php';
 $is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
-$is_user = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'user');
+$is_logged_in = isset($_SESSION['user_id']);
 ?>
 
 <div class="card">
@@ -28,20 +28,24 @@ $is_user = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'user');
             echo '<td data-label="Tahun">'.$row['tahun'].'</td>';
             echo '<td data-label="Stok">'.$row['stok'].'</td>';
             echo '<td data-label="Aksi">';
-            if($row['stok'] > 0){
-                if($is_user){
-                    echo '<a href="'.$base_url.'peminjaman.php?buku_id='.$row['id'].'" class="btn btn-primary btn-small">Pinjam</a>';
-                } elseif($is_admin){
-                    echo '<span class="btn-disabled">Admin tidak bisa pinjam</span>';
+            
+            if($is_admin){
+                // Admin: hanya edit dan hapus (tidak ada pinjam)
+                echo '<a href="proses/edit_buku.php?id='.$row['id'].'" class="btn btn-secondary btn-small">Edit</a>';
+                echo ' <a href="proses/hapus_buku.php?id='.$row['id'].'" class="btn btn-danger btn-small" onclick="return confirm(\'Yakin hapus?\')">Hapus</a>';
+            } else {
+                // Bukan admin (user biasa atau belum login)
+                if($is_logged_in){
+                    // User sudah login
+                    if($row['stok'] > 0){
+                        echo '<a href="'.$base_url.'peminjaman.php?buku_id='.$row['id'].'" class="btn btn-primary btn-small">Pinjam</a>';
+                    } else {
+                        echo '<button class="btn btn-disabled" disabled>Stok Habis</button>';
+                    }
                 } else {
+                    // Belum login
                     echo '<a href="'.$base_url.'login.php" class="btn btn-secondary btn-small">Login untuk Pinjam</a>';
                 }
-            } else {
-                echo '<span class="btn-disabled">Stok Habis</span>';
-            }
-            if($is_admin){
-                echo ' <a href="proses/edit_buku.php?id='.$row['id'].'" class="btn btn-secondary btn-small">Edit</a>';
-                echo ' <a href="proses/hapus_buku.php?id='.$row['id'].'" class="btn btn-danger btn-small" onclick="return confirm(\'Yakin hapus?\')">Hapus</a>';
             }
             echo '</td>';
             echo '</tr>';

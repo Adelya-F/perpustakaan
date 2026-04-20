@@ -1,8 +1,6 @@
 <?php
 require_once 'config.php';
 include 'header.php';
-$is_user = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'user');
-$is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
 ?>
 
 <div class="card">
@@ -27,16 +25,20 @@ $is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
                 echo '<h4>' . htmlspecialchars($row['judul']) . '</h4>';
                 echo '<p>' . htmlspecialchars($row['penulis']) . '</p>';
                 echo '<p class="stock">Stok: ' . $row['stok'] . '</p>';
-                if($row['stok'] > 0){
-                    if($is_user){
-                        echo '<a href="'.$base_url.'peminjaman.php?buku_id='.$row['id'].'" class="btn btn-primary btn-small">Pinjam</a>';
-                    } elseif($is_admin){
-                        echo '<span class="btn-disabled">Admin tidak bisa pinjam</span>';
+                
+                if(isset($_SESSION['user_id'])){
+                    if($_SESSION['role'] == 'admin'){
+                        echo '<a href="'.$base_url.'proses/edit_buku.php?id='.$row['id'].'" class="btn btn-secondary btn-small"> Edit</a>';
                     } else {
-                        echo '<a href="'.$base_url.'login.php" class="btn btn-secondary btn-small">Login untuk Pinjam</a>';
+ 
+                        if($row['stok'] > 0){
+                            echo '<a href="'.$base_url.'peminjaman.php?buku_id='.$row['id'].'" class="btn btn-primary btn-small">Pinjam</a>';
+                        } else {
+                            echo '<button class="btn btn-disabled" disabled>Stok Habis</button>';
+                        }
                     }
                 } else {
-                    echo '<span class="btn-disabled">Stok Habis</span>';
+                    echo '<a href="'.$base_url.'login.php" class="btn btn-secondary btn-small">Login untuk Pinjam</a>';
                 }
                 echo '</div>';
             }
@@ -67,9 +69,6 @@ $is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
 .book-slider::-webkit-scrollbar-thumb {
     background: #f06292;
     border-radius: 10px;
-}
-.book-slider::-webkit-scrollbar-thumb:hover {
-    background: #e91e63;
 }
 .book-card {
     flex: 0 0 200px;
@@ -114,8 +113,6 @@ $is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
     padding: 5px 12px;
     border-radius: 25px;
     display: inline-block;
-    font-size: 0.8rem;
-    margin-top: 10px;
 }
 @media (max-width: 768px) {
     .book-card {
@@ -123,9 +120,6 @@ $is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
     }
     .book-cover {
         font-size: 2.5rem;
-    }
-    .book-card h4 {
-        font-size: 0.9rem;
     }
 }
 </style>

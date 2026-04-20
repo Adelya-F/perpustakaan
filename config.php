@@ -10,5 +10,5 @@ if (!$conn) {
     die("Koneksi gagal: " . mysqli_connect_error());
 }
 
-$base_url = 'http://localhost/perpustakaan/';
+$base_url = 'http://localhost/perpustakaan/'; 
 ?>

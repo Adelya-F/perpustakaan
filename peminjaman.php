@@ -1,15 +1,20 @@
 <?php
 require_once 'config.php';
-if(!isset($_SESSION['user_id']) || $_SESSION['role'] != 'user'){
+if(!isset($_SESSION['user_id'])){
     header("Location: login.php");
+    exit;
+}
+if($_SESSION['role'] != 'user'){
+    header("Location: admin/daftar_peminjaman.php");
     exit;
 }
 $user_id = $_SESSION['user_id'];
 include 'header.php';
 ?>
+
 <div class="card">
     <h2>Form Peminjaman Buku</h2>
-    <form method="POST" action="proses/tambah_peminjaman.php">
+    <form method="POST" action="<?php echo $base_url; ?>proses/tambah_peminjaman.php">
         <div class="form-group">
             <label>Pilih Buku</label>
             <select name="buku_id" required>
@@ -17,8 +22,10 @@ include 'header.php';
                 <?php
                 $query_buku = "SELECT * FROM buku WHERE stok > 0";
                 $res_buku = mysqli_query($conn, $query_buku);
+                $selected = isset($_GET['buku_id']) ? (int)$_GET['buku_id'] : 0;
                 while($buku = mysqli_fetch_assoc($res_buku)){
-                    echo "<option value='{$buku['id']}'>{$buku['judul']} (Stok: {$buku['stok']})</option>";
+                    $sel = ($buku['id'] == $selected) ? 'selected' : '';
+                    echo "<option value='{$buku['id']}' $sel>{$buku['judul']} (Stok: {$buku['stok']})</option>";
                 }
                 ?>
             </select>
@@ -58,4 +65,5 @@ include 'header.php';
     }
     ?>
 </div>
+
 <?php include 'footer.php'; ?>

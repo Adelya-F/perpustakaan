@@ -1,8 +1,8 @@
--- Membuat database
+
 CREATE DATABASE IF NOT EXISTS db_perpustakaan;
 USE db_perpustakaan;
 
--- Tabel users
+
 CREATE TABLE users (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -13,7 +13,7 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Tabel buku
+
 CREATE TABLE buku (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     judul VARCHAR(200) NOT NULL,
@@ -24,7 +24,7 @@ CREATE TABLE buku (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Tabel peminjaman
+
 CREATE TABLE peminjaman (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     user_id INT(11) NOT NULL,
@@ -37,17 +37,16 @@ CREATE TABLE peminjaman (
     FOREIGN KEY (buku_id) REFERENCES buku(id) ON DELETE CASCADE
 );
 
--- Insert data awal: admin
 INSERT INTO users (username, password, nama_lengkap, email, role) VALUES
 ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administrator', 'admin@perpustakaan.com', 'admin');
--- Password admin123 (hash bcrypt)
 
--- Insert data awal: user contoh
+
+
 INSERT INTO users (username, password, nama_lengkap, email, role) VALUES
 ('user1', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'User Satu', 'user1@example.com', 'user');
--- Password user123
 
--- Insert contoh buku
+
+
 INSERT INTO buku (judul, penulis, penerbit, tahun, stok) VALUES
 ('Pemrograman Web dengan PHP', 'Andi Wijaya', 'Informatika', 2023, 5),
 ('Belajar MySQL', 'Siti Aminah', 'MediaKom', 2022, 3),

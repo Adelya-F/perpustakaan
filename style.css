@@ -17,7 +17,7 @@ body {
     padding: 20px;
 }
 
-/* Navbar */
+
 .navbar {
     background-color: #f06292;
     padding: 15px 30px;
@@ -54,7 +54,7 @@ body {
     color: #333;
 }
 
-/* Card & Form */
+
 .card {
     background: white;
     border-radius: 15px;
@@ -194,4 +194,20 @@ footer {
         width: 45%;
         font-weight: bold;
     }
+    html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+.container {
+    flex: 1;
+}
+footer {
+    margin-top: auto;
+}
 }

@@ -32,26 +32,30 @@ include 'header.php';
     <?php endif; ?>
     <?php if($success): ?>
         <div class="alert alert-success"><?php echo $success; ?></div>
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="login.php" class="btn btn-primary" style="padding: 12px 30px; font-size: 1.1rem;"> Login Sekarang</a>
+        </div>
+    <?php else: ?>
+        <form method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" required>
+            </div>
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" name="nama_lengkap" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Daftar</button>
+            <p style="margin-top:15px;">Sudah punya akun? <a href="login.php">Login</a></p>
+        </form>
     <?php endif; ?>
-    <form method="POST">
-        <div class="form-group">
-            <label>Username</label>
-            <input type="text" name="username" required>
-        </div>
-        <div class="form-group">
-            <label>Nama Lengkap</label>
-            <input type="text" name="nama_lengkap" required>
-        </div>
-        <div class="form-group">
-            <label>Email</label>
-            <input type="email" name="email" required>
-        </div>
-        <div class="form-group">
-            <label>Password</label>
-            <input type="password" name="password" required>
-        </div>
-        <button type="submit" class="btn btn-primary">Daftar</button>
-        <p style="margin-top:15px;">Sudah punya akun? <a href="login.php">Login</a></p>
-    </form>
 </div>
 <?php include 'footer.php'; ?>

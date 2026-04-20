@@ -39,7 +39,7 @@ include '../header.php';
             </select>
         </div>
         <button type="submit" class="btn btn-primary">Update</button>
-        <a href="../admin/kelola_user.php" class="btn btn-danger">Batal</a>
+        <a href="<?php echo $base_url; ?>admin/kelola_user.php" class="btn btn-danger">Batal</a>
     </form>
 </div>
 <?php include '../footer.php'; ?>

@@ -30,7 +30,7 @@ include '../header.php';
         <div class="form-group"><label>Tahun</label><input type="number" name="tahun" value="<?php echo $buku['tahun']; ?>"></div>
         <div class="form-group"><label>Stok</label><input type="number" name="stok" value="<?php echo $buku['stok']; ?>" required></div>
         <button type="submit" class="btn btn-primary">Update</button>
-        <a href="../buku.php" class="btn btn-danger">Batal</a>
+        <a href="<?php echo $base_url; ?>buku.php" class="btn btn-danger">Batal</a>
     </form>
 </div>
 <?php include '../footer.php'; ?>

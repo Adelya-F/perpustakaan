@@ -1,15 +1,13 @@
 <?php
 require_once 'config.php';
-if(!isset($_SESSION['user_id'])){
-    header("Location: login.php");
-    exit;
-}
-$is_admin = ($_SESSION['role'] == 'admin');
 include 'header.php';
+$is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
+$is_user = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'user');
 ?>
+
 <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>Daftar Buku</h2>
+        <h2>📖 Daftar Semua Buku</h2>
         <?php if($is_admin): ?>
             <a href="#" class="btn btn-primary" onclick="showTambahForm()">+ Tambah Buku</a>
         <?php endif; ?>
@@ -20,9 +18,7 @@ include 'header.php';
     $result = mysqli_query($conn, $query);
     if(mysqli_num_rows($result) > 0){
         echo '<table>';
-        echo '<tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Penerbit</th><th>Tahun</th><th>Stok</th>';
-        if($is_admin) echo '<th>Aksi</th>';
-        echo '</tr>';
+        echo '<tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Penerbit</th><th>Tahun</th><th>Stok</th><th>Aksi</th></tr>';
         while($row = mysqli_fetch_assoc($result)){
             echo '<tr>';
             echo '<td data-label="ID">'.$row['id'].'</td>';
@@ -31,12 +27,23 @@ include 'header.php';
             echo '<td data-label="Penerbit">'.htmlspecialchars($row['penerbit']).'</td>';
             echo '<td data-label="Tahun">'.$row['tahun'].'</td>';
             echo '<td data-label="Stok">'.$row['stok'].'</td>';
-            if($is_admin){
-                echo '<td data-label="Aksi">
-                        <a href="proses/edit_buku.php?id='.$row['id'].'" class="btn btn-secondary">Edit</a>
-                        <a href="proses/hapus_buku.php?id='.$row['id'].'" class="btn btn-danger" onclick="return confirm(\'Yakin hapus?\')">Hapus</a>
-                      </td>';
+            echo '<td data-label="Aksi">';
+            if($row['stok'] > 0){
+                if($is_user){
+                    echo '<a href="'.$base_url.'peminjaman.php?buku_id='.$row['id'].'" class="btn btn-primary btn-small">Pinjam</a>';
+                } elseif($is_admin){
+                    echo '<span class="btn-disabled">Admin tidak bisa pinjam</span>';
+                } else {
+                    echo '<a href="'.$base_url.'login.php" class="btn btn-secondary btn-small">Login untuk Pinjam</a>';
+                }
+            } else {
+                echo '<span class="btn-disabled">Stok Habis</span>';
             }
+            if($is_admin){
+                echo ' <a href="proses/edit_buku.php?id='.$row['id'].'" class="btn btn-secondary btn-small">Edit</a>';
+                echo ' <a href="proses/hapus_buku.php?id='.$row['id'].'" class="btn btn-danger btn-small" onclick="return confirm(\'Yakin hapus?\')">Hapus</a>';
+            }
+            echo '</td>';
             echo '</tr>';
         }
         echo '</table>';
@@ -45,6 +52,23 @@ include 'header.php';
     }
     ?>
 </div>
+
+<style>
+.btn-small {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    margin: 2px;
+}
+.btn-disabled {
+    background-color: #ccc;
+    color: #666;
+    cursor: not-allowed;
+    padding: 4px 10px;
+    border-radius: 25px;
+    font-size: 0.75rem;
+    display: inline-block;
+}
+</style>
 
 <?php if($is_admin): ?>
 <script>

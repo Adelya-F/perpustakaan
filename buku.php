@@ -3,22 +3,48 @@ require_once 'config.php';
 include 'header.php';
 $is_admin = (isset($_SESSION['user_id']) && $_SESSION['role'] == 'admin');
 $is_logged_in = isset($_SESSION['user_id']);
+
+$search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
 ?>
 
 <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2> Daftar Semua Buku</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <h2>Daftar Semua Buku</h2>
         <?php if($is_admin): ?>
             <a href="#" class="btn btn-primary" onclick="showTambahForm()">+ Tambah Buku</a>
         <?php endif; ?>
     </div>
-    
+
+    <div style="margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 15px;">
+        <form method="GET" action="" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <input type="text" name="search" placeholder="Cari judul, penulis, atau penerbit..." 
+                   value="<?php echo htmlspecialchars($search); ?>" 
+                   style="flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 25px; font-size: 1rem;">
+            <button type="submit" class="btn btn-primary"> Cari</button>
+            <?php if($search != ''): ?>
+                <a href="buku.php" class="btn btn-secondary">Reset</a>
+            <?php endif; ?>
+        </form>
+    </div>
+
     <?php
-    $query = "SELECT * FROM buku ORDER BY id DESC";
+    $query = "SELECT * FROM buku";
+    if($search != ''){
+        $query .= " WHERE judul LIKE '%$search%' 
+                    OR penulis LIKE '%$search%' 
+                    OR penerbit LIKE '%$search%'";
+    }
+    $query .= " ORDER BY id DESC";
+    
     $result = mysqli_query($conn, $query);
+    
     if(mysqli_num_rows($result) > 0){
+        echo '<p style="margin-bottom: 10px; color: #666;">Ditemukan <strong>' . mysqli_num_rows($result) . '</strong> buku';
+        if($search != '') echo ' untuk keyword "' . htmlspecialchars($search) . '"';
+        echo '</p>';
+        
         echo '<table>';
-        echo '<tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Penerbit</th><th>Tahun</th><th>Stok</th><th>Aksi</th></tr>';
+        echo '<th>ID</th><th>Judul</th><th>Penulis</th><th>Penerbit</th><th>Tahun</th><th>Stok</th><th>Aksi</th></tr>';
         while($row = mysqli_fetch_assoc($result)){
             echo '<tr>';
             echo '<td data-label="ID">'.$row['id'].'</td>';
@@ -30,12 +56,10 @@ $is_logged_in = isset($_SESSION['user_id']);
             echo '<td data-label="Aksi">';
             
             if($is_admin){
- 
                 echo '<a href="proses/edit_buku.php?id='.$row['id'].'" class="btn btn-secondary btn-small">Edit</a>';
                 echo ' <a href="proses/hapus_buku.php?id='.$row['id'].'" class="btn btn-danger btn-small" onclick="return confirm(\'Yakin hapus?\')">Hapus</a>';
             } else {
                 if($is_logged_in){
-
                     if($row['stok'] > 0){
                         echo '<a href="'.$base_url.'peminjaman.php?buku_id='.$row['id'].'" class="btn btn-primary btn-small">Pinjam</a>';
                     } else {
@@ -50,7 +74,13 @@ $is_logged_in = isset($_SESSION['user_id']);
         }
         echo '</table>';
     } else {
-        echo '<p>Belum ada buku.</p>';
+        echo '<div class="alert alert-danger" style="text-align: center; padding: 30px;">';
+        echo 'Buku tidak ditemukan';
+        if($search != ''){
+            echo ' untuk keyword "' . htmlspecialchars($search) . '"';
+        }
+        echo '<br><a href="buku.php" class="btn btn-primary" style="margin-top: 15px;">Lihat Semua Buku</a>';
+        echo '</div>';
     }
     ?>
 </div>
